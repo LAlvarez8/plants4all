@@ -4,8 +4,7 @@ module.exports = {
   ...jestConfig,
   moduleNameMapper: {
     ...jestConfig.moduleNameMapper,
-    "^lightning/actions$":
-      "<rootDir>/force-app/main/default/test/jest-mocks/lightning/actions"
-  },
-  modulePathIgnorePatterns: ["<rootDir>/.localdevserver"]
+    "^lightning/refresh$":
+      "<rootDir>/force-app/test/jest-mocks/lightning/refresh.js"
+  }
 };

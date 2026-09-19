@@ -18,10 +18,16 @@
 
   "workbench.editor.enablePreview": false,
   "telemetry.telemetryLevel": "off",
+
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+
   "files.watcherExclude": {
     "**/.git/objects/**": true,
     "**/.git/subtree-cache/**": true,
     "**/node_modules/**": true
   },
-  "salesforcedx-vscode-core.show-cli-success-msg": false
+
+  "salesforcedx-vscode-core.show-cli-success-msg": false,
+  "salesforcedx-vscode-core.push-or-deploy-on-save.enabled": true
 }

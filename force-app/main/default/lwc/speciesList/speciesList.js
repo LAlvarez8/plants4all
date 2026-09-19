@@ -6,9 +6,7 @@ export default class SpeciesList extends LightningElement {
   searchText = "";
   formFactor = FORM_FACTOR;
 
-  @wire(getFilterSpecies, {
-    searchText: "$searchText"
-  })
+  @wire(getFilterSpecies, { searchText: "$searchText" })
   species;
 
   get isMobile() {

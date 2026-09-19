@@ -1,0 +1,34 @@
+<template>
+  <lightning-card title="Nueva especie">
+    <div class="slds-p-around_medium">
+      <lightning-record-edit-form
+        object-api-name={speciesObject}
+        onsuccess={handleSuccess}
+        onerror={handleError}
+      >
+        <div class="slds-grid slds-wrap slds-gutters">
+          <div class="slds-col slds-size_1-of-1 slds-m-bottom_x-small">
+            <lightning-input-field field-name={nameField}>
+            </lightning-input-field>
+          </div>
+          <div class="slds-col slds-size_1-of-1 slds-m-bottom_x-small">
+            <lightning-input-field field-name={descriptionField}>
+            </lightning-input-field>
+          </div>
+          <div class="slds-col slds-size_1-of-1 slds-m-bottom_x-small">
+            <lightning-input-field field-name={locationField}>
+            </lightning-input-field>
+          </div>
+        </div>
+
+        <div class="slds-m-top_medium">
+          <lightning-button
+            type="submit"
+            label="Crear especie"
+            variant="brand"
+          ></lightning-button>
+        </div>
+      </lightning-record-edit-form>
+    </div>
+  </lightning-card>
+</template>
