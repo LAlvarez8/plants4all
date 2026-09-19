@@ -11,4 +11,9 @@ package.xml
 # LWC Jest
 **/__tests__/**
 
+# Excluir mocks de Jest del despliegue
+**/test/jest-mocks/**
+**/__tests__/**
+**/__mocks__/**
+
 node_modules/
