@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Latitude__c</fullName>
+    <description>Latitud de la ubicación donde está la planta (grados decimales, -90 a 90). Se usa para consultar el clima de su región con Open-Meteo.</description>
+    <externalId>false</externalId>
+    <label>Latitude</label>
+    <precision>9</precision>
+    <required>false</required>
+    <scale>6</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

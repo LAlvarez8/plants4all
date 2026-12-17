@@ -3,6 +3,16 @@
     <description
   >Permisos para usuarios de Plants4All (acceso a Species y campos)</description>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Plant__c.Latitude__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Plant__c.Longitude__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Species__c.Description__c</field>
         <readable>true</readable>

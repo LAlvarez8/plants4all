@@ -19,7 +19,9 @@ private with sharing class WeatherAlertServiceTest {
       Species__c = species.Id,
       OwnerId = UserInfo.getUserId(),
       Last_Watered__c = Date.today(),
-      Last_Fertilization__c = Date.today()
+      Last_Fertilization__c = Date.today(),
+      Latitude__c = 19.432608,
+      Longitude__c = -99.133209
     );
     insert plant;
   }

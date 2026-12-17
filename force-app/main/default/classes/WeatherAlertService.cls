@@ -4,31 +4,72 @@ public with sharing class WeatherAlertService {
   @TestVisible
   private static Boolean skipNotifications = false;
 
-  // ─── MÉTODO PRINCIPAL (con SOQL for loop y Savepoint) ──────────────────────
+  // ─── MÉTODO PRINCIPAL (clima por ubicación de cada planta) ────────────────
+  // Cada planta guarda su latitud/longitud; se agrupan por ubicación
+  // (redondeada a 2 decimales) para hacer un solo callout por zona.
+  // Las plantas sin coordenadas se omiten: sin ubicación no hay clima
+  // de su región y avisar con el clima de otro lugar sería un error.
   public static Integer checkWeather() {
-    // 1. PRIMERO obtener el clima (sin Savepoint)
-    ForecastService.ForecastResponse forecast;
-    try {
-      forecast = ForecastService.getTodayTemperature();
-    } catch (Exception e) {
-      System.debug('❌ Error al obtener el clima: ' + e.getMessage());
+    List<Plant__c> plants = getPlantsQuery();
+    if (plants.isEmpty()) {
       return 0;
     }
 
-    if (forecast == null || forecast.daily == null) {
-      System.debug('⚠️ No se pudo obtener el pronóstico');
-      return 0;
+    Map<String, List<Plant__c>> plantsByLocation = new Map<String, List<Plant__c>>();
+    for (Plant__c plant : plants) {
+      if (plant.Latitude__c == null || plant.Longitude__c == null) {
+        System.debug(
+          '⚠️ Planta sin coordenadas, se omite alerta de temperatura: ' +
+            plant.Id
+        );
+        continue;
+      }
+      String key =
+        String.valueOf(plant.Latitude__c.setScale(2)) +
+        ',' +
+        String.valueOf(plant.Longitude__c.setScale(2));
+      if (!plantsByLocation.containsKey(key)) {
+        plantsByLocation.put(key, new List<Plant__c>());
+      }
+      plantsByLocation.get(key).add(plant);
     }
 
-    Decimal maxTemp = forecast.daily.temperature_2m_max[0];
-    Decimal minTemp = forecast.daily.temperature_2m_min[0];
+    // 1. PRIMERO obtener el clima de cada ubicación (sin Savepoint)
+    Map<String, ForecastService.ForecastResponse> forecastByLocation = new Map<String, ForecastService.ForecastResponse>();
+    for (String key : plantsByLocation.keySet()) {
+      Plant__c sample = plantsByLocation.get(key)[0];
+      try {
+        ForecastService.ForecastResponse forecast = ForecastService.getForecast(
+          sample.Latitude__c,
+          sample.Longitude__c
+        );
+        if (ForecastService.hasTemperatureData(forecast)) {
+          forecastByLocation.put(key, forecast);
+        }
+      } catch (Exception e) {
+        System.debug(
+          '❌ Error al obtener el clima para ' + key + ': ' + e.getMessage()
+        );
+      }
+    }
 
-    // 2. AHORA crear el Savepoint (ya pasó el callout)
+    // 2. AHORA crear el Savepoint (ya pasaron los callouts)
     Savepoint sp = Database.setSavepoint();
     try {
       Integer alertsSent = 0;
-      for (Plant__c plant : getPlantsWithProblemsQuery(maxTemp, minTemp)) {
-        alertsSent += processPlant(plant, maxTemp, minTemp);
+      for (String key : forecastByLocation.keySet()) {
+        ForecastService.ForecastResponse forecast = forecastByLocation.get(
+          key
+        );
+        Decimal maxTemp = Decimal.valueOf(
+          forecast.daily.temperature_2m_max[0]
+        );
+        Decimal minTemp = Decimal.valueOf(
+          forecast.daily.temperature_2m_min[0]
+        );
+        for (Plant__c plant : plantsByLocation.get(key)) {
+          alertsSent += processPlant(plant, maxTemp, minTemp);
+        }
       }
       return alertsSent;
     } catch (Exception e) {
@@ -37,11 +78,8 @@ public with sharing class WeatherAlertService {
       return 0;
     }
   }
-  // ─── CONSULTA (devuelve la query para el SOQL for loop) ────────────────────
-  private static Iterable<Plant__c> getPlantsWithProblemsQuery(
-    Decimal maxTemp,
-    Decimal minTemp
-  ) {
+  // ─── CONSULTA de plantas con especie y ubicación ───────────────────────────
+  private static List<Plant__c> getPlantsQuery() {
     // Validar permisos de acceso a Plant__c y a campos relacionados
     if (!Schema.sObjectType.Plant__c.isAccessible()) {
       return new List<Plant__c>();
@@ -57,20 +95,20 @@ public with sharing class WeatherAlertService {
       return new List<Plant__c>();
     }
 
-    // La query se ejecutará en el SOQL for loop de checkWeather()
+    // La query trae las plantas con especie; el filtro por temperatura
+    // se hace en processPlant con el clima de la ubicación de cada planta.
     return [
       SELECT
         Id,
         Name,
         OwnerId,
+        Latitude__c,
+        Longitude__c,
         Species__r.Name,
         Species__r.Ideal_Max_Temperature__c,
         Species__r.Ideal_Min_Temperature__c
       FROM Plant__c
-      WHERE
-        Species__c != NULL
-        AND (Species__r.Ideal_Max_Temperature__c < :maxTemp
-        OR Species__r.Ideal_Min_Temperature__c > :minTemp)
+      WHERE Species__c != NULL
     ];
   }
 
