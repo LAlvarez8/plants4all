@@ -49,7 +49,7 @@ public with sharing class ForecastService {
       String.valueOf(longitude) +
       '&daily=temperature_2m_max,temperature_2m_min,' +
       'precipitation_probability_max,precipitation_sum' +
-      '&timezone=auto&forecast_days=1';
+      '&timezone=auto&forecast_days=2';
 
     HttpRequest req = new HttpRequest();
     req.setEndpoint(endpoint);
@@ -100,16 +100,32 @@ public with sharing class ForecastService {
 
   /** Probabilidad máxima de lluvia de hoy (0-100), o null si no vino en la respuesta. */
   public static Decimal getRainProbabilityToday(ForecastResponse forecast) {
+    return getRainProbability(forecast, 0);
+  }
+
+  /** Probabilidad máxima de lluvia de mañana (0-100), o null si no vino. */
+  public static Decimal getRainProbabilityTomorrow(
+    ForecastResponse forecast
+  ) {
+    return getRainProbability(forecast, 1);
+  }
+
+  private static Decimal getRainProbability(
+    ForecastResponse forecast,
+    Integer dayIndex
+  ) {
     if (
       forecast == null ||
       forecast.daily == null ||
       forecast.daily.precipitation_probability_max == null ||
-      forecast.daily.precipitation_probability_max.isEmpty() ||
-      forecast.daily.precipitation_probability_max[0] == null
+      forecast.daily.precipitation_probability_max.size() <= dayIndex ||
+      forecast.daily.precipitation_probability_max[dayIndex] == null
     ) {
       return null;
     }
-    return Decimal.valueOf(forecast.daily.precipitation_probability_max[0]);
+    return Decimal.valueOf(
+      forecast.daily.precipitation_probability_max[dayIndex]
+    );
   }
 
   /** True si la respuesta trae temperaturas de hoy utilizables. */

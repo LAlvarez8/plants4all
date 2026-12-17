@@ -1,22 +1,36 @@
 <template>
-  <lightning-card title="Ubicación de la planta">
+  <lightning-card title="Ubicación de la planta" icon-name="utility:checkin">
     <div class="slds-p-around_medium">
+      <template if:true={hasSavedLocation}>
+        <p class="slds-m-bottom_small">
+          Ubicación guardada: {latitude}, {longitude}. El clima y las
+          alertas de esta planta usan esta región.
+        </p>
+      </template>
+      <template if:false={hasSavedLocation}>
+        <p class="slds-m-bottom_small">
+          Esta planta aún no tiene ubicación. Sin ella no podemos revisar
+          si va a llover ni avisar de frío o calor en su región.
+        </p>
+      </template>
+
       <lightning-button
-        label="Obtener mi ubicación"
+        label="Usar mi ubicación"
         variant="brand"
-        onclick={handleGetLocation}
+        onclick={handleUseMyLocation}
         disabled={isLoading}
       ></lightning-button>
 
-      <template if:true={errorMessage}>
-        <p class="error-text">{errorMessage}</p>
+      <template if:true={isLoading}>
+        <lightning-spinner
+          alternative-text="Obteniendo ubicación"
+          size="small"
+          class="slds-m-left_small"
+        ></lightning-spinner>
       </template>
 
-      <template if:true={latitude}>
-        <div class="slds-m-top_small">
-          <p><strong>Latitud:</strong> {latitude}</p>
-          <p><strong>Longitud:</strong> {longitude}</p>
-        </div>
+      <template if:true={errorMessage}>
+        <p class="error-text">{errorMessage}</p>
       </template>
     </div>
   </lightning-card>
