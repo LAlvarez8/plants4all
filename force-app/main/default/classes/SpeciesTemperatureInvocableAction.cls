@@ -1,7 +1,7 @@
 public with sharing class SpeciesTemperatureInvocableAction {
   @InvocableMethod(
     label='Species Temperature Warning'
-    description='Consulta la temperatura actual y devuelve un mensaje para la especie'
+    description='Consulta la temperatura de la ubicación de una planta de la especie y devuelve un mensaje'
   )
   public static List<String> getTemperatureWarning(List<Id> speciesIds) {
     List<String> messages = new List<String>();
@@ -20,16 +20,30 @@ public with sharing class SpeciesTemperatureInvocableAction {
         WITH SECURITY_ENFORCED
       ];
 
-      ForecastService.ForecastResponse forecast = ForecastService.getTodayTemperature();
+      // La especie por sí sola no tiene ubicación: se usa la de una
+      // planta registrada de esa especie que tenga coordenadas.
+      List<Plant__c> plants = [
+        SELECT Id, Latitude__c, Longitude__c
+        FROM Plant__c
+        WHERE
+          Species__c = :speciesId
+          AND Latitude__c != NULL
+          AND Longitude__c != NULL
+        LIMIT 1
+      ];
+      if (plants.isEmpty()) {
+        messages.add(
+          'Registra la latitud y longitud de tu planta para consultar el clima de su región.'
+        );
+        return messages;
+      }
 
-      if (
-        forecast == null ||
-        forecast.daily == null ||
-        forecast.daily.temperature_2m_max == null ||
-        forecast.daily.temperature_2m_min == null ||
-        forecast.daily.temperature_2m_max.isEmpty() ||
-        forecast.daily.temperature_2m_min.isEmpty()
-      ) {
+      ForecastService.ForecastResponse forecast = ForecastService.getForecast(
+        plants[0].Latitude__c,
+        plants[0].Longitude__c
+      );
+
+      if (!ForecastService.hasTemperatureData(forecast)) {
         messages.add('No se pudo obtener la temperatura actual.');
         return messages;
       }
