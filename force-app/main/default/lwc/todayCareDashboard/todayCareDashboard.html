@@ -1,0 +1,97 @@
+<template>
+  <lightning-card title="¿Qué hago hoy?" icon-name="utility:today">
+    <div class="slds-p-around_medium">
+      <template if:true={isLoading}>
+        <lightning-spinner
+          alternative-text="Cargando tu día"
+          size="medium"
+        ></lightning-spinner>
+      </template>
+
+      <template if:true={errorMessage}>
+        <p class="error-text">{errorMessage}</p>
+        <lightning-button
+          label="Reintentar"
+          onclick={loadData}
+          class="slds-m-top_small"
+        ></lightning-button>
+      </template>
+
+      <template if:true={data}>
+        <template if:true={data.rainTomorrowMessage}>
+          <div class="rain-banner slds-m-bottom_medium">
+            🌧️ {data.rainTomorrowMessage}
+          </div>
+        </template>
+
+        <template if:true={data.allDone}>
+          <div class="all-done">
+            <p class="all-done-title">🌿 Hoy no tienes nada que hacer</p>
+            <p>Tus plantas están bien. Vuelve mañana y te avisamos.</p>
+          </div>
+        </template>
+
+        <template if:true={hasTemperatureAlerts}>
+          <h3 class="section-title">⚠️ Alertas de temperatura</h3>
+          <template for:each={data.temperatureAlerts} for:item="task">
+            <div key={task.plantId} class="task-card alert-card">
+              <p class="plant-name">{task.plantName}</p>
+              <p class="species-name">{task.speciesName}</p>
+              <p>{task.note}</p>
+            </div>
+          </template>
+        </template>
+
+        <template if:true={hasToWater}>
+          <h3 class="section-title">💧 Riega hoy</h3>
+          <template for:each={data.toWater} for:item="task">
+            <div key={task.plantId} class="task-card">
+              <div class="task-info">
+                <p class="plant-name">{task.plantName}</p>
+                <p class="species-name">{task.speciesName}</p>
+                <template if:true={task.note}>
+                  <p class="note">{task.note}</p>
+                </template>
+              </div>
+              <lightning-button
+                label="Ya regué"
+                variant="brand"
+                data-plant-id={task.plantId}
+                onclick={handleMarkWatered}
+              ></lightning-button>
+            </div>
+          </template>
+        </template>
+
+        <template if:true={hasSkippedDueToRain}>
+          <h3 class="section-title">🌦️ Mejor espera: va a llover</h3>
+          <template for:each={data.skippedDueToRain} for:item="task">
+            <div key={task.plantId} class="task-card rain-card">
+              <p class="plant-name">{task.plantName}</p>
+              <p class="species-name">{task.speciesName}</p>
+              <p>{task.note}</p>
+            </div>
+          </template>
+        </template>
+
+        <template if:true={hasToFertilize}>
+          <h3 class="section-title">🌱 Fertiliza hoy</h3>
+          <template for:each={data.toFertilize} for:item="task">
+            <div key={task.plantId} class="task-card">
+              <div class="task-info">
+                <p class="plant-name">{task.plantName}</p>
+                <p class="species-name">{task.speciesName}</p>
+              </div>
+              <lightning-button
+                label="Ya fertilicé"
+                variant="brand"
+                data-plant-id={task.plantId}
+                onclick={handleMarkFertilized}
+              ></lightning-button>
+            </div>
+          </template>
+        </template>
+      </template>
+    </div>
+  </lightning-card>
+</template>

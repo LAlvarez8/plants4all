@@ -1,0 +1,34 @@
+<template>
+  <lightning-card title="Cómo ha crecido" icon-name="utility:image">
+    <div class="slds-p-around_medium">
+      <template if:true={errorMessage}>
+        <p class="error-text">{errorMessage}</p>
+      </template>
+
+      <template if:true={isEmpty}>
+        <p>
+          Aún no hay fotos de esta planta. Sube la primera y aquí verás su
+          historia de crecimiento. 🌱
+        </p>
+      </template>
+
+      <template if:true={hasPhotos}>
+        <div class="timeline">
+          <template for:each={photos} for:item="photo">
+            <figure key={photo.contentVersionId} class="timeline-item">
+              <img
+                src={photo.imageUrl}
+                alt={photo.title}
+                class="timeline-photo"
+                loading="lazy"
+              />
+              <figcaption class="timeline-date">
+                {photo.formattedDate}
+              </figcaption>
+            </figure>
+          </template>
+        </div>
+      </template>
+    </div>
+  </lightning-card>
+</template>
